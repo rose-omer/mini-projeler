@@ -1,5 +1,5 @@
 import gradio as gr
-import google.generativeai as genai
+from google import genai
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._errors import (
     TranscriptsDisabled,
@@ -30,10 +30,9 @@ def get_transcript(video_url):
 
 def generate_content(transcript, word_count, model, target_lang, action, api_key):
     try:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel(model)
+        client = genai.Client(api_key=api_key)
         prompt = f"{transcript}\n\n{action} this text to {target_lang} in {word_count} words."
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(model=model, contents=prompt)
         return response.text
     except Exception as e:
         return f"Üretim hatası: {str(e)}"
@@ -74,19 +73,16 @@ with gr.Blocks(theme=gr.themes.Soft()) as demo:
                 )
                 model_sel = gr.Dropdown(
                  choices=[
-                    ("Gemini 2.0 Flash (Hızlı)", "gemini-2.0-flash"),
-                    ("Gemini 2.0 Flash Lite (Hafif)", "gemini-2.0-flash-lite"), 
-                    ("Gemini 1.5 Flash (Güncel)", "gemini-1.5-flash"),
-                    ("Gemini 1.5 Flash 8B (Küçük)", "gemini-1.5-flash-8b"),
-                    ("Gemini 1.5 Pro (Gelişmiş)", "gemini-1.5-pro")
+                    ("Gemini 3.6 Flash (Hızlı)", "gemini-3.6-flash"),
+                    ("Gemini 3.5 Flash Lite (Hafif)", "gemini-3.5-flash-lite"),
+                    ("Gemini 3.1 Pro Önizleme (Gelişmiş)", "gemini-3.1-pro-preview")
                                                     ],
-                            value="gemini-2.0-flash",
+                            value="gemini-3.6-flash",
                             label="Model Seçimi",
                             info="""Modellerin Özellikleri:
                             - Flash: Hızlı yanıt süreleri
                             - Lite: Düşük kaynak kullanımı
-                            - Pro: Gelişmiş analiz yetenekleri
-                            - 8B: 8 milyar parametreli küçük model"""
+                            - Pro: Gelişmiş analiz yetenekleri"""
                    )
             
             with gr.Row():
